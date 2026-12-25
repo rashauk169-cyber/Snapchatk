@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapchat Kurd</title>
+<meta name="claude:search" content="A Kurdish (Sorani) photo app in the style of Snapchat. Take or pick a photo and write a caption on it.">
+<style>
+:root{--bg:#fffc00;--fg:#111;--card:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--fg:#fffc00;--card:#222;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111;--fg:#fffc00;--card:#222;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:64px 16px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:18px 4px;border:0;background:none;color:var(--fg);font:bold 15px system-ui;opacity:.55}
+nav button.on{opacity:1}
+#f{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+#f button{flex:none;padding:10px 14px;border-radius:20px;border:2px solid var(--fg);background:var(--card);color:var(--fg);font:bold 15px system-ui}
+#f button.on{background:var(--fg);color:var(--bg)}
+.btn{display:block;width:100%;box-sizing:border-box;padding:16px;margin:12px 0;border:2px solid var(--fg);border-radius:30px;background:var(--card);color:var(--fg);font:bold 18px system-ui}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text]{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--fg);background:var(--card);color:var(--fg);font-size:18px}
+canvas{max-width:100%;border-radius:20px;margin-top:8px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>👻 سناپچاتی کوردی</h1>
+<section id="chat" hidden><h2>💬 چات</h2><p>هێشتا هیچ چاتێک نییە.</p></section>
+<section id="me" hidden><h2>👤 پڕۆفایل</h2><input type="text" id="nm" placeholder="ناوت بنووسە"></section>
+<section id="camp">
+<label class="btn">📸 وێنە بگرە<input type="file" accept="image/*" capture="environment" id="cam"></label>
+<label class="btn">🖼️ لە گەلەری هەڵبژێرە<input type="file" accept="image/*" id="gal"></label>
+<div id="edit" hidden>
+<input type="text" id="txt" placeholder="شتێک لەسەر وێنەکە بنووسە">
+<div id="f"><button class="on" data-f="">ئاسایی</button><button data-f="bw">ڕەش و سپی</button><button data-f="warm">گەرم</button><button data-f="cool">سارد</button><button data-f="old">کۆن</button></div>
+<div id="f" class="s"><button class="on">😎</button><button>❤️</button><button>😂</button><button>🔥</button><button>👑</button><button>🌹</button><button data-u>↩️ لابردن</button></div>
+<canvas id="c"></canvas>
+</div>
+</section>
+</main>
+<nav><button data-p="chat">💬 چات</button><button data-p="camp" class="on">📸 کامێرا</button><button data-p="me">👤 پڕۆفایل</button></nav>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),t=document.getElementById('txt');
+let img,fil='',em='😎',st=[];
+function paint(){
+  if(!fil)return;
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i],g=p[i+1],b=p[i+2],l=.3*r+.59*g+.11*b;
+    if(fil==='bw')p[i]=p[i+1]=p[i+2]=l;
+    else if(fil==='warm'){p[i]=r+30;p[i+1]=g+10;p[i+2]=b-20}
+    else if(fil==='cool'){p[i]=r-20;p[i+2]=b+30}
+    else{p[i]=l+40;p[i+1]=l+20;p[i+2]=l-15}
+  }
+  x.putImageData(d,0,0);
+}
+document.querySelector('.s').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if('u' in b.dataset){st.pop();draw();return}
+  em=b.textContent;
+  for(const o of b.parentNode.children)o.classList.toggle('on',o===b);
+};
+document.getElementById('c').onclick=e=>{
+  const r=c.getBoundingClientRect();
+  st.push({e:em,x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
+  draw();
+};
+document.getElementById('f').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  fil=b.dataset.f;
+  for(const o of b.parentNode.children)o.classList.toggle('on',o===b);
+  draw();
+};
+function draw(){
+  if(!img)return;
+  const s=Math.min(1,1080/img.width);
+  c.width=img.width*s;c.height=img.height*s;
+  x.drawImage(img,0,0,c.width,c.height);
+  paint();
+  x.fillStyle='#000';x.font=c.width*.14+'px system-ui';x.textAlign='center';x.textBaseline='middle';
+  for(const s of st)x.fillText(s.e,s.x*c.width,s.y*c.height);
+  if(!t.value)return;
+  const h=c.width*.13,y=c.height*.7;
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,y,c.width,h);
+  x.fillStyle='#fff';x.font=h*.5+'px system-ui';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(t.value,c.width/2,y+h/2,c.width*.95);
+}
+function load(e){
+  const f=e.target.files[0];if(!f)return;
+  const i=new Image();
+  i.onload=()=>{img=i;st=[];document.getElementById('edit').hidden=false;draw();URL.revokeObjectURL(i.src)};
+  i.src=URL.createObjectURL(f);
+}
+document.getElementById('cam').onchange=load;
+document.getElementById('gal').onchange=load;
+t.oninput=draw;
+document.querySelector('nav').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  for(const o of b.parentNode.children){o.classList.toggle('on',o===b);document.getElementById(o.dataset.p).hidden=o!==b}
+  scrollTo(0,0);
+};
+const nm=document.getElementById('nm');
+try{nm.value=localStorage.getItem('nm')||''}catch(e){}
+nm.oninput=()=>{try{localStorage.setItem('nm',nm.value)}catch(e){}};
+</script>
+</body>
+</html>
